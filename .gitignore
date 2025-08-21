@@ -1,0 +1,27 @@
+# Ignore project directories (maintained separately)
+MyStore/
+MyStore_backend/
+MyStore_E2E_test/
+
+# Common ignore patterns for shared files
+node_modules/
+*.log
+*.tmp
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Build outputs
+dist/
+build/
+out/

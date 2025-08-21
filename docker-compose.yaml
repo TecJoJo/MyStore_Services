@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ./MyStore_backend
+      dockerfile: Dockerfile
+    ports:
+      - "5146:8080" # host:container
+    environment:
+      - ApiSettings__BaseUrl=http://backend:8080
+      - ApiSettings__AllowedFrontend=http://frontend:5173
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      # Override JWT settings for Docker networking
+      - Jwt__Issuer=http://backend:8080
+      - Jwt__Audience=http://backend:8080
+    networks:
+      - mystore-network
+
+  frontend:
+    build:
+      context: ./MyStore
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    networks:
+      - mystore-network
+    environment:
+      - VITE_API_URL=http://backend:8080
+    depends_on:
+      - backend
+  cypress:
+    build:
+      context: ./MyStore_E2E_test
+      dockerfile: dockerfile.optimized
+    networks:
+      - mystore-network
+    environment:
+      - CYPRESS_baseUrl=http://frontend:5173
+      - CYPRESS_serverUrl=http://backend:8080
+    depends_on:
+      - frontend
+      - backend
+
+networks:
+  mystore-network:
+    driver: bridge
